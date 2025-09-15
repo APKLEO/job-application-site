@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Job Application</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        /* Full-page gradient background */
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #6EE7B7, #3B82F6);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        /* Centered card */
+        .card {
+            background: #ffffffee;
+            padding: 2.5rem;
+            border-radius: 16px;
+            box-shadow: 0 12px 25px rgba(0, 0, 0, 0.15);
+            text-align: center;
+            width: 400px;
+            backdrop-filter: blur(10px);
+        }
+
+        h2 {
+            margin-bottom: 1.5rem;
+            color: #111827;
+            font-size: 24px;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 14px;
+            margin-bottom: 1rem;
+            border: 1px solid #d1d5db;
+            border-radius: 10px;
+            font-size: 14px;
+            transition: 0.2s;
+        }
+
+        input:focus,
+        select:focus {
+            border-color: #3b82f6;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+        }
+
+        button {
+            background: #3b82f6;
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 10px;
+            width: 100%;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background: #2563eb;
+        }
+
+        #message {
+            margin-top: 1rem;
+            font-size: 14px;
+            color: #dc2626;
+            min-height: 18px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="card">
+        <h2>Apply as Social Media Manager</h2>
+        <form id="authForm">
+            <input type="text" id="firstName" placeholder="First Name" required>
+            <input type="text" id="lastName" placeholder="Last Name" required>
+            <input type="email" id="email" placeholder="Email Address" required>
+            <input type="number" id="age" placeholder="Age" required>
+            <select id="gender" required>
+                <option value="">Select Gender</option>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+                <option value="Other">Other</option>
+            </select>
+            <input type="text" id="city" placeholder="City" required>
+            <button type="submit">Apply</button>
+        </form>
+        <p id="message"></p>
+    </div>
+
+    <script>
+        document.getElementById("authForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+
+            const userData = {
+                firstName: document.getElementById("firstName").value.trim(),
+                lastName: document.getElementById("lastName").value.trim(),
+                email: document.getElementById("email").value.trim().toLowerCase(),
+                age: document.getElementById("age").value.trim(),
+                gender: document.getElementById("gender").value,
+                city: document.getElementById("city").value.trim()
+            };
+
+            if (!userData.firstName || !userData.lastName || !userData.email || !userData.age || !userData.gender || !userData.city) {
+                document.getElementById("message").innerText = "Please fill out all fields.";
+                return;
+            }
+
+            if (!userData.email.includes("@")) {
+                document.getElementById("message").innerText = "Invalid email address.";
+                return;
+            }
+
+            const res = await fetch("/auth", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(userData)
+            });
+
+            const data = await res.json();
+            document.getElementById("message").innerText = data.message;
+
+            setTimeout(() => {
+                window.location.href = `/dashboard/${encodeURIComponent(userData.email)}`;
+            }, 500);
+        });
+    </script>
+</body>
+
+</html>
